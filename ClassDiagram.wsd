@@ -1,0 +1,130 @@
+@startuml
+package "Модели данных" {
+  class User {
+    - id: int
+    - email: str
+    - password_hash: str
+    - first_name: str
+    - last_name: str
+    - role: UserRole
+    - created_at: datetime
+    - is_active: bool
+    + get_full_name(): str
+    + update_profile(data: dict): void
+  }
+
+  class Volunteer {
+    - student_id: str
+    - faculty: str
+    - course: int
+    - phone: str
+    - total_hours: float
+    - rating: float
+    - skills: List[str]
+    + register_for_event(event_id: int): bool
+    + get_upcoming_events(): List[Event]
+    + get_volunteer_history(): List[Participation]
+  }
+
+  class Organizer {
+    - department: str
+    - position: str
+    - contact_phone: str
+    + create_event(event_data: dict): Event
+    + confirm_participation(participation_id: int): bool
+    + generate_report(event_id: int): Report
+  }
+
+  class Admin {
+    - admin_level: int
+    + manage_users(): void
+    + moderate_content(): void
+    + generate_system_report(): Report
+  }
+
+  class Event {
+    - id: int
+    - title: str
+    - description: str
+    - event_type: EventType
+    - start_date: datetime
+    - end_date: datetime
+    - location: str
+    - max_participants: int
+    - current_participants: int
+    - status: EventStatus
+    - hours_awarded: float
+    + is_available(): bool
+    + get_participants(): List[Volunteer]
+    + update_status(status: EventStatus): void
+  }
+
+  class Participation {
+    - id: int
+    - volunteer_id: int
+    - event_id: int
+    - registration_date: datetime
+    - status: ParticipationStatus
+    - hours_earned: float
+    - feedback: str
+    + confirm(): void
+    + cancel(): void
+    + submit_feedback(feedback: str): void
+  }
+
+  class Report {
+    - id: int
+    - created_by: int
+    - event_id: int
+    - report_type: ReportType
+    - generated_at: datetime
+    - data: dict
+    + export_to_excel(): bytes
+    + export_to_pdf(): bytes
+  }
+
+  class Notification {
+    - id: int
+    - user_id: int
+    - message: str
+    - type: NotificationType
+    - is_read: bool
+    - created_at: datetime
+    + mark_as_read(): void
+  }
+}
+
+enum UserRole {
+  VOLUNTEER
+  ORGANIZER
+  ADMIN
+}
+
+enum EventStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum ParticipationStatus {
+  REGISTERED
+  CONFIRMED
+  ATTENDED
+  CANCELLED
+  WAITLISTED
+}
+
+User <|-- Volunteer
+User <|-- Organizer
+User <|-- Admin
+
+Volunteer "1" -- "0..*" Participation : participates
+Event "1" -- "0..*" Participation : includes
+Organizer "1" -- "0..*" Event : creates
+Admin "1" -- "0..*" Report : generates
+User "1" -- "0..*" Notification : receives
+
+note right of Volunteer : Основной пользователь системы
+note bottom of Event : Мероприятия для волонтеров
+@enduml

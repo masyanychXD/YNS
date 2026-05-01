@@ -1,0 +1,41 @@
+@startuml
+[*] --> Registered : Волонтер записывается\nна мероприятие
+
+state Registered {
+  [*] --> Waiting
+  Waiting --> Confirmed : Организатор подтверждает
+  Waiting --> Cancelled_by_volunteer : Волонтер отменяет запись
+  Waiting --> Waitlisted : Мест нет, в листе ожидания
+}
+
+state Confirmed {
+  [*] --> Preparing
+  Preparing --> Attended : Волонтер пришел на мероприятие
+  Preparing --> No_show : Волонтер не пришел
+  Preparing --> Cancelled_by_organizer : Отмена организатором
+}
+
+state Waitlisted {
+  [*] --> In_queue
+  In_queue --> Confirmed : Появилось место
+  In_queue --> Cancelled_by_volunteer : Волонтер отменяет
+}
+
+state Attended {
+  [*] --> Hour_check
+  Hour_check --> Hours_credited : Часы начислены
+  Hour_check --> Feedback_requested : Запрос отзыва
+  Feedback_requested --> Completed : Отзыв оставлен
+}
+
+Registered --> [*] : Истек срок регистрации
+Cancelled_by_volunteer --> [*]
+Cancelled_by_organizer --> [*]
+No_show --> [*]
+Completed --> [*]
+
+note right of Registered : Статус: REGISTERED
+note right of Confirmed : Статус: CONFIRMED
+note right of Waitlisted : Статус: WAITLISTED
+note right of Attended : Статус: ATTENDED
+@enduml

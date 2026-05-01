@@ -1,0 +1,72 @@
+@startuml
+actor Волонтер as V
+participant "Веб-интерфейс" as UI
+participant "Контроллер\nмероприятий" as EC
+participant "Сервис\nучастия" as PS
+participant "База данных" as DB
+participant "Email сервис" as ES
+
+V -> UI: Выбирает мероприятие
+activate UI
+UI -> EC: getEventDetails(event_id)
+activate EC
+EC -> DB: SELECT * FROM events WHERE id = ?
+activate DB
+DB --> EC: данные мероприятия
+deactivate DB
+EC --> UI: детали мероприятия
+deactivate EC
+UI --> V: Отображение информации
+
+V -> UI: Нажимает "Записаться"
+activate UI
+UI -> EC: registerForEvent(user_id, event_id)
+activate EC
+
+EC -> DB: Проверка доступности
+activate DB
+DB --> EC: статус мероприятия
+deactivate DB
+
+EC -> EC: Проверка условий записи
+alt Условия выполнены
+  EC -> PS: createParticipation(volunteer_id, event_id)
+  activate PS
+  
+  PS -> DB: INSERT INTO participations
+  activate DB
+  DB --> PS: запись создана
+  deactivate DB
+  
+  PS --> EC: участие зарегистрировано
+  deactivate PS
+  
+  EC -> DB: UPDATE events SET current_participants++
+  activate DB
+  DB --> EC: обновлено
+  deactivate DB
+  
+  EC -> ES: sendConfirmationEmail(user_email)
+  activate ES
+  ES --> EC: письмо отправлено
+  deactivate ES
+  
+  EC --> UI: успешная регистрация
+  UI --> V: "Вы записаны!"
+else Мест нет
+  EC -> PS: addToWaitlist(volunteer_id, event_id)
+  activate PS
+  PS -> DB: INSERT INTO waitlist
+  activate DB
+  DB --> PS: добавлен в лист ожидания
+  deactivate DB
+  PS --> EC: в листе ожидания
+  deactivate PS
+  
+  EC --> UI: мест нет
+  UI --> V: "Вы в листе ожидания"
+end
+
+deactivate EC
+deactivate UI
+@enduml

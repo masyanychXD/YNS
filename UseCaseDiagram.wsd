@@ -1,0 +1,48 @@
+@startuml
+left to right direction
+actor "Волонтер" as Volunteer
+actor "Организатор" as Organizer
+actor "Администратор" as Admin
+actor "Гость" as Guest
+
+
+usecase "Регистрация" as UC1
+usecase "Авторизация" as UC2
+usecase "Просмотр мероприятий" as UC3
+usecase "Запись на мероприятие" as UC4
+usecase "Просмотр личного профиля" as UC5
+usecase "Просмотр часов волонтерства" as UC6
+usecase "Создание мероприятия" as UC7
+usecase "Подтверждение участия" as UC8
+usecase "Управление пользователями" as UC9
+usecase "Формирование отчетов" as UC10
+usecase "Модерирование контента" as UC11
+usecase "Просмотр рейтинга волонтеров" as UC12
+
+
+Volunteer --> UC2
+Volunteer --> UC3
+Volunteer --> UC4
+Volunteer --> UC5
+Volunteer --> UC6
+Volunteer --> UC12
+
+Organizer --> UC2
+Organizer --> UC7
+Organizer --> UC8
+Organizer --> UC10
+
+Admin --> UC9
+Admin --> UC11
+Admin --> UC10
+
+Guest --> UC1
+Guest --> UC3
+
+UC4 ..> UC8 : <<include>>
+UC7 ..> UC8 : <<include>>
+UC12 ..> UC6 : <<extend>>
+
+note right of UC1 : Регистрация через\nпочту или соцсети
+note right of UC4 : Запись доступна\nавторизованным волонтерам
+@enduml
